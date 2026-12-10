@@ -2,8 +2,10 @@
 
 Интеграция Home Assistant для NVR-моста распознавания российских автомобильных номеров (Frigate NVR + YOLOv8 + Runoi CRNN OCR + MQTT).
 
-## Возможности (`v1.0.0`)
+## Возможности (`v1.1.0`)
 
+- **Кастомная карточка `custom:frigate-ru-lpr-feed` (встроена в плагин):** мгновенная пагинация по WebSocket API, поиск номера (латиница/кириллица), фильтры («С номером», «Свои», «≥50 км/ч»), встроенный просмотр MP4-клипа в модальном окне, увеличение кропа и кнопка `+` для добавления номера в справочник в 1 клик.
+- **WebSocket API HA:** `frigate_ru_lpr/events`, `frigate_ru_lpr/known_plates/list`, `frigate_ru_lpr/known_plates/upsert`.
 - **Config Flow + Options Flow:** настройка URL NVR-моста (`http://192.168.31.140:9310`), ID камеры (`camera_street_pole`), префикса MQTT-топиков (`ru_anpr`) и скрипта голосовой озвучки (`script.anpr_announce_cabinet`) прямо из UI Home Assistant (без блоков в `configuration.yaml`).
 - **Сущности:**
   - `binary_sensor.frigate_ru_lpr_bridge` — статус доступности MQTT-моста (`<prefix>/bridge/status`);

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "frigate_ru_lpr"
+VERSION = "1.1.0"
 
 CONF_HOST = "host"
 CONF_CROP_PROXY_URL = "crop_proxy_url"
@@ -18,9 +19,15 @@ DEFAULT_TOPIC_PREFIX = "ru_anpr"
 # Home Assistant bus event fired when a valid/recognized plate arrives
 EVENT_PLATE_DETECTED = "frigate_ru_lpr_plate_detected"
 
+# Bundled Lovelace card asset
+FRONTEND_SCRIPT_NAME = "frigate-ru-lpr-feed.js"
+FRONTEND_SCRIPT_URL = f"/api/frigate_ru_lpr/frontend/{FRONTEND_SCRIPT_NAME}"
+
 # hass.data[DOMAIN] keys
 DATA_CONFIG = "config"
 DATA_VIEWS_REGISTERED = "views_registered"
+DATA_FRONTEND_REGISTERED = "frontend_registered"
+DATA_WS_REGISTERED = "ws_registered"
 DATA_COORDINATOR = "coordinator"
 
 # Entity unique_ids

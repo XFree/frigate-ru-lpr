@@ -1,13 +1,15 @@
-"""Frigate RU LPR — NVR bridge client for Home Assistant (crop proxy + config entry)."""
+"""Frigate RU LPR — NVR bridge client, WebSocket API, crop proxy, and bundled Lovelace card."""
 
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 import re
 from typing import Any
 
 import aiohttp
 from aiohttp import web
+from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -23,15 +25,20 @@ from .const import (
     CONF_TOPIC_PREFIX,
     DATA_CONFIG,
     DATA_COORDINATOR,
+    DATA_FRONTEND_REGISTERED,
     DATA_VIEWS_REGISTERED,
     DEFAULT_ANNOUNCE_SCRIPT,
     DEFAULT_CAMERA,
     DEFAULT_TOPIC_PREFIX,
     DOMAIN,
+    FRONTEND_SCRIPT_NAME,
+    FRONTEND_SCRIPT_URL,
+    VERSION,
 )
 from .coordinator import FrigateRuLprCoordinator
 from .helpers import crop_proxy_url, entry_host
 from .services import async_register_services, async_unregister_services
+from .websocket_api import async_register_ws
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -46,6 +53,8 @@ EVENT_ID_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)?-[a-zA-Z0-9]+$")
 FRAME_TIME_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)?$")
 CROP_FILES = frozenset({"plate_0.jpg", "snapshot.jpg"})
 PLATE_CROP_RE = re.compile(r"^plate_\d+\.jpg$")
+FRONTEND_DIR = Path(__file__).parent / "frontend"
+FRONTEND_ALLOW = frozenset({FRONTEND_SCRIPT_NAME})
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -146,17 +155,41 @@ class FrigateRuLprRecordingView(HomeAssistantView):
         )
 
 
+class FrigateRuLprFrontendView(HomeAssistantView):
+    """Serve bundled Lovelace custom card JS module."""
+
+    url = "/api/frigate_ru_lpr/frontend/{filename}"
+    name = "api:frigate_ru_lpr:frontend"
+    requires_auth = False
+
+    async def get(self, request: web.Request, filename: str) -> web.Response:
+        if filename not in FRONTEND_ALLOW:
+            return web.Response(status=404, text="not found")
+        target = FRONTEND_DIR / filename
+        if not target.is_file():
+            return web.Response(status=404, text="not found")
+        return web.Response(
+            body=target.read_bytes(),
+            content_type="application/javascript",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
+
+
 def _register_views(hass: HomeAssistant) -> None:
     store = hass.data.setdefault(DOMAIN, {})
-    if store.get(DATA_VIEWS_REGISTERED):
-        return
-    hass.http.register_view(FrigateRuLprCropView())
-    hass.http.register_view(FrigateRuLprRecordingView())
-    store[DATA_VIEWS_REGISTERED] = True
+    if not store.get(DATA_VIEWS_REGISTERED):
+        hass.http.register_view(FrigateRuLprCropView())
+        hass.http.register_view(FrigateRuLprRecordingView())
+        hass.http.register_view(FrigateRuLprFrontendView())
+        store[DATA_VIEWS_REGISTERED] = True
+    if not store.get(DATA_FRONTEND_REGISTERED) and "frontend" in hass.config.components:
+        add_extra_js_url(hass, f"{FRONTEND_SCRIPT_URL}?v={VERSION}")
+        store[DATA_FRONTEND_REGISTERED] = True
+    async_register_ws(hass)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register HTTP views early for Lovelace cards."""
+    """Register HTTP views, WebSocket API, and bundled frontend module."""
     hass.data.setdefault(DOMAIN, {})
     _register_views(hass)
     return True
@@ -207,7 +240,7 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a config entry (HTTP views stay registered for HA lifetime)."""
+    """Unload a config entry (HTTP views & WS stay registered for HA lifetime)."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
@@ -217,7 +250,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             k
             for k, v in hass.data.get(DOMAIN, {}).items()
             if k
-            not in (DATA_CONFIG, DATA_VIEWS_REGISTERED, DATA_COORDINATOR)
+            not in (
+                DATA_CONFIG,
+                DATA_VIEWS_REGISTERED,
+                DATA_FRONTEND_REGISTERED,
+                DATA_WS_REGISTERED,
+                DATA_COORDINATOR,
+            )
             and isinstance(v, dict)
         ]
         if not remaining:

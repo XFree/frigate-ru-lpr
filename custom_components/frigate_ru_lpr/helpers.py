@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from urllib.parse import quote, urlparse, urlunparse
+from typing import Any
+from urllib.parse import quote, urlencode, urlparse, urlunparse
 
 from .const import (
     CONF_CROP_PROXY_URL,
@@ -44,6 +45,14 @@ def health_url(host: str) -> str:
 
 def recent_url(host: str, *, limit: int = 40) -> str:
     return f"{normalize_host(host)}/v1/recent?limit={int(limit)}"
+
+
+def events_url(host: str, params: dict[str, Any] | None = None) -> str:
+    base = f"{normalize_host(host)}/v1/events"
+    if not params:
+        return base
+    clean = {k: v for k, v in params.items() if v is not None and v != ""}
+    return f"{base}?{urlencode(clean)}" if clean else base
 
 
 def known_plates_url(host: str) -> str:

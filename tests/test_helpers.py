@@ -49,6 +49,9 @@ def test_urls_and_entry_host() -> None:
     assert helpers.crop_proxy_url(host) == f"{host}/v1/crop"
     assert helpers.health_url(host) == f"{host}/v1/health"
     assert helpers.recent_url(host, limit=25) == f"{host}/v1/recent?limit=25"
+    assert helpers.events_url(host) == f"{host}/v1/events"
+    ev_u = helpers.events_url(host, {"page": 2, "page_size": 12, "only_recognized": 1, "q": ""})
+    assert ev_u.startswith(f"{host}/v1/events?") and "page=2" in ev_u and "q=" not in ev_u
     assert helpers.known_plates_url(host) == f"{host}/v1/known_plates"
     assert helpers.known_plates_upsert_url(host) == f"{host}/v1/known_plates/upsert"
     assert (
