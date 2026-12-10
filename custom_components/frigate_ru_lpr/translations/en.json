@@ -1,0 +1,45 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Frigate RU LPR",
+        "description": "Connect to the Frigate RU LPR bridge on the NVR (HTTP API).",
+        "data": {
+          "host": "Bridge base URL",
+          "camera": "Camera ID (MQTT topic)",
+          "topic_prefix": "MQTT topic prefix",
+          "announce_script": "TTS announce script"
+        },
+        "data_description": {
+          "host": "Example: http://192.168.31.140:9310 (no /v1/crop suffix)",
+          "camera": "Frigate camera slug, e.g. camera_street_pole",
+          "topic_prefix": "Base MQTT prefix published by the NVR bridge (default: ru_anpr)",
+          "announce_script": "Optional HA script accepting a message field"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach /v1/health on this host"
+    },
+    "abort": {
+      "already_configured": "Frigate RU LPR is already configured for this host"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frigate RU LPR Options",
+        "description": "Update NVR bridge connection, MQTT topic, and camera settings.",
+        "data": {
+          "host": "Bridge base URL",
+          "camera": "Camera ID (MQTT topic)",
+          "topic_prefix": "MQTT topic prefix",
+          "announce_script": "TTS announce script"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach /v1/health on this host"
+    }
+  }
+}

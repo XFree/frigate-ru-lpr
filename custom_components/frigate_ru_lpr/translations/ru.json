@@ -1,0 +1,45 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Frigate RU LPR",
+        "description": "Подключение к мосту распознавания номеров на NVR (HTTP API).",
+        "data": {
+          "host": "Базовый URL моста",
+          "camera": "ID камеры (MQTT-топик)",
+          "topic_prefix": "Префикс MQTT-топиков",
+          "announce_script": "Скрипт озвучки (TTS)"
+        },
+        "data_description": {
+          "host": "Пример: http://192.168.31.140:9310 (без суффикса /v1/crop)",
+          "camera": "Имя камеры в Frigate, например camera_street_pole",
+          "topic_prefix": "Базовый префикс MQTT-топиков NVR-моста (по умолчанию ru_anpr)",
+          "announce_script": "Скрипт HA с параметром message"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удалось открыть /v1/health на этом хосте"
+    },
+    "abort": {
+      "already_configured": "Frigate RU LPR для этого хоста уже настроена"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки Frigate RU LPR",
+        "description": "Изменение URL моста, камеры, MQTT-префикса и скрипта озвучки.",
+        "data": {
+          "host": "Базовый URL моста",
+          "camera": "ID камеры (MQTT-топик)",
+          "topic_prefix": "Префикс MQTT-топиков",
+          "announce_script": "Скрипт озвучки (TTS)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удалось открыть /v1/health на этом хосте"
+    }
+  }
+}

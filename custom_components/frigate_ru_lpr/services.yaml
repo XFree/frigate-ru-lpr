@@ -1,0 +1,61 @@
+announce:
+  name: Announce plate
+  description: Speak a message via script.anpr_announce_cabinet (or configured script).
+  fields:
+    message:
+      name: Message
+      description: Text to speak. Default = last plate / known label.
+      example: Проехал Дима
+      selector:
+        text:
+    script:
+      name: Announce script
+      description: Override script entity_id
+      example: script.anpr_announce_cabinet
+      selector:
+        entity:
+          domain: script
+
+refresh:
+  name: Refresh
+  description: Poll bridge /v1/health, /v1/recent, and /v1/known_plates now.
+
+list_known_plates:
+  name: List known plates
+  description: Fetch known vehicles from NVR (/v1/known_plates). Result in response.
+
+upsert_known_plate:
+  name: Upsert known plate
+  description: Add or update a known vehicle on the NVR (hot-reload). Sync git separately.
+  fields:
+    id:
+      name: ID
+      required: true
+      example: evolute
+      selector:
+        text:
+    plates:
+      name: Plates
+      required: true
+      example: E557XC17
+      selector:
+        text:
+    name:
+      name: Name
+      selector:
+        text:
+    alias:
+      name: Alias (TTS)
+      example: Дима
+      selector:
+        text:
+
+delete_known_plate:
+  name: Delete known plate
+  description: Remove a known vehicle by id on the NVR.
+  fields:
+    id:
+      name: ID
+      required: true
+      selector:
+        text:
